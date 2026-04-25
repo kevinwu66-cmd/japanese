@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日文五十音與單字學習程式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #eff6ff, #f3e8ff);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: linear-gradient(to bottom, #eff6ff, #f3e8ff);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 標題欄 */
+        .header {
+            background: linear-gradient(to right, #3b82f6, #a855f7);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        /* 標籤切換 */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+
+        .tab-btn:hover {
+            background-color: #d1d5db;
+        }
+
+        .tab-btn.active {
+            color: white;
+        }
+
+        .tab-btn.active.hiragana {
+            background: #ec4899;
+        }
+
+        .tab-btn.active.katakana {
+            background: #3b82f6;
+        }
+
+        .tab-btn.active.words {
+            background: #a855f7;
+        }
+
+        /* 主要內容區域 */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            gap: 30px;
+        }
+
+        /* 字符展示區 */
+        .display-box {
+            width: 100%;
+            max-width: 320px;
+            height: 260px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 4px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .character-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid;
+            font-weight: bold;
+            font-size: 80px;
+        }
+
+        .character-circle.hiragana {
+            background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+            color: #ec4899;
+            border-color: #f472b6;
+        }
+
+        .character-circle.katakana {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #3b82f6;
+            border-color: #60a5fa;
+        }
+
+        .character-rect {
+            width: 160px;
+            height: 160px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid #7e22ce;
+            background: linear-gradient(135deg, #c084fc, #a855f7);
+            color: white;
+            font-weight: bold;
+            font-size: 70px;
+        }
+
+        /* 信息卡片 */
+        .info-card {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            gap: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .info-value.hiragana {
+            color: #ec4899;
+        }
+
+        .info-value.katakana {
+            color: #3b82f6;
+        }
+
+        .info-value.kanji {
+            color: #a855f7;
+        }
+
+        .info-value.romaji {
+            color: #4f46e5;
+        }
+
+        .info-value.chinese {
+            color: #ea580c;
+        }
+
+        /* 發音按鈕 */
+        .play-btn {
+            width: 100%;
+            background: linear-gradient(to right, #4ade80, #22c55e);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .play-btn:hover:not(:disabled) {
+            background: linear-gradient(to right, #22c55e, #16a34a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .play-btn:disabled {
+            background: linear-gradient(to right, #9ca3af, #6b7280);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* 進度指示器 */
+        .progress-section {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.hiragana {
+            background-color: #ec4899;
+        }
+
+        .progress-fill.katakana {
+            background-color: #3b82f6;
+        }
+
+        .progress-fill.words {
+            background-color: #a855f7;
+        }
+
+        /* 導航按鈕 */
+        .navigation {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+        }
+
+        .nav-btn {
+            flex: 1;
+            background-color: #d1d5db;
+            color: #1f2937;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background-color: #9ca3af;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background-color: #e5e7eb;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 標題欄 -->
+        <div class="header">
+            <h1>
+                <span>📚</span>
+                <span>日文學習</span>
+            </h1>
+        </div>
+
+        <!-- 標籤切換 -->
+        <div class="tabs">
+            <button class="tab-btn active hiragana" onclick="switchTab('hiragana')">平假名</button>
+            <button class="tab-btn katakana" onclick="switchTab('katakana')">片假名</button>
+            <button class="tab-btn words" onclick="switchTab('words')">單字 (50個)</button>
+        </div>
+
+        <!-- 主要內容區域 -->
+        <div class="content">
+            <!-- 字符展示區 -->
+            <div class="display-box">
+                <div id="displayCharacter" class="character-circle hiragana">あ</div>
+            </div>
+
+            <!-- 信息卡片 -->
+            <div class="info-card" id="infoCard">
+                <!-- 動態生成 -->
+            </div>
+
+            <!-- 發音按鈕 -->
+            <button class="play-btn" onclick="playAudio()" id="playBtn">
+                <span>🔊</span>
+                <span>播放發音</span>
+            </button>
+        </div>
+
+        <!-- 進度指示器 -->
+        <div class="progress-section">
+            <div class="progress-info">
+                <span id="progressText">1 / 46</span>
+                <span id="modeText">平假名</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill hiragana" id="progressFill" style="width: 2.17%"></div>
+            </div>
+        </div>
+
+        <!-- 導航按鈕 -->
+        <div class="navigation">
+            <button class="nav-btn" onclick="previousItem()" id="prevBtn">
+                <span>◀</span>
+                <span>上一個</span>
+            </button>
+            <button class="nav-btn" onclick="nextItem()" id="nextBtn">
+                <span>下一個</span>
+                <span>▶</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 完整的五十音數據
+        const hiraganaKatakanaData = [
+            { id: 0, hiragana: 'あ', katakana: 'ア', romaji: 'a', chinese: '啊' },
+            { id: 1, hiragana: 'い', katakana: 'イ', romaji: 'i', chinese: '伊' },
+            { id: 2, hiragana: 'う', katakana: 'ウ', romaji: 'u', chinese: '烏' },
+            { id: 3, hiragana: 'え', katakana: 'エ', romaji: 'e', chinese: '誶' },
+            { id: 4, hiragana: 'お', katakana: 'オ', romaji: 'o', chinese: '喔' },
+            { id: 5, hiragana: 'か', katakana: 'カ', romaji: 'ka', chinese: '卡' },
+            { id: 6, hiragana: 'き', katakana: 'キ', romaji: 'ki', chinese: '基' },
+            { id: 7, hiragana: 'く', katakana: 'ク', romaji: 'ku', chinese: '庫' },
+            { id: 8, hiragana: 'け', katakana: 'ケ', romaji: 'ke', chinese: '克' },
+            { id: 9, hiragana: 'こ', katakana: 'コ', romaji: 'ko', chinese: '科' },
+            { id: 10, hiragana: 'さ', katakana: 'サ', romaji: 'sa', chinese: '撒' },
+            { id: 11, hiragana: 'し', katakana: 'シ', romaji: 'shi', chinese: '西' },
+            { id: 12, hiragana: 'す', katakana: 'ス', romaji: 'su', chinese: '素' },
+            { id: 13, hiragana: 'せ', katakana: 'セ', romaji: 'se', chinese: '瑟' },
+            { id: 14, hiragana: 'そ', katakana: 'ソ', romaji: 'so', chinese: '索' },
+            { id: 15, hiragana: 'た', katakana: 'タ', romaji: 'ta', chinese: '他' },
+            { id: 16, hiragana: 'ち', katakana: 'チ', romaji: 'chi', chinese: '吃' },
+            { id: 17, hiragana: 'つ', katakana: 'ツ', romaji: 'tsu', chinese: '次' },
+            { id: 18, hiragana: 'て', katakana: 'テ', romaji: 'te', chinese: '特' },
+            { id: 19, hiragana: 'と', katakana: 'ト', romaji: 'to', chinese: '土' },
+            { id: 20, hiragana: 'な', katakana: 'ナ', romaji: 'na', chinese: '那' },
+            { id: 21, hiragana: 'に', katakana: 'ニ', romaji: 'ni', chinese: '尼' },
+            { id: 22, hiragana: 'ぬ', katakana: 'ヌ', romaji: 'nu', chinese: '奴' },
+            { id: 23, hiragana: 'ね', katakana: 'ネ', romaji: 'ne', chinese: '呢' },
+            { id: 24, hiragana: 'の', katakana: 'ノ', romaji: 'no', chinese: '諾' },
+            { id: 25, hiragana: 'は', katakana: 'ハ', romaji: 'ha', chinese: '哈' },
+            { id: 26, hiragana: 'ひ', katakana: 'ヒ', romaji: 'hi', chinese: '希' },
+            { id: 27, hiragana: 'ふ', katakana: 'フ', romaji: 'fu', chinese: '夫' },
+            { id: 28, hiragana: 'へ', katakana: 'ヘ', romaji: 'he', chinese: '赫' },
+            { id: 29, hiragana: 'ほ', katakana: 'ホ', romaji: 'ho', chinese: '火' },
+            { id: 30, hiragana: 'ま', katakana: 'マ', romaji: 'ma', chinese: '麻' },
+            { id: 31, hiragana: 'み', katakana: 'ミ', romaji: 'mi', chinese: '米' },
+            { id: 32, hiragana: 'む', katakana: 'ム', romaji: 'mu', chinese: '木' },
+            { id: 33, hiragana: 'め', katakana: 'メ', romaji: 'me', chinese: '目' },
+            { id: 34, hiragana: 'も', katakana: 'モ', romaji: 'mo', chinese: '摩' },
+            { id: 35, hiragana: 'や', katakana: 'ヤ', romaji: 'ya', chinese: '呀' },
+            { id: 36, hiragana: 'ゆ', katakana: 'ユ', romaji: 'yu', chinese: '由' },
+            { id: 37, hiragana: 'よ', katakana: 'ヨ', romaji: 'yo', chinese: '喲' },
+            { id: 38, hiragana: 'ら', katakana: 'ラ', romaji: 'ra', chinese: '啦' },
+            { id: 39, hiragana: 'り', katakana: 'リ', romaji: 'ri', chinese: '里' },
+            { id: 40, hiragana: 'る', katakana: 'ル', romaji: 'ru', chinese: '魯' },
+            { id: 41, hiragana: 'れ', katakana: 'レ', romaji: 're', chinese: '雷' },
+            { id: 42, hiragana: 'ろ', katakana: 'ロ', romaji: 'ro', chinese: '羅' },
+            { id: 43, hiragana: 'わ', katakana: 'ワ', romaji: 'wa', chinese: '和' },
+            { id: 44, hiragana: 'を', katakana: 'ヲ', romaji: 'wo', chinese: '喔' },
+            { id: 45, hiragana: 'ん', katakana: 'ン', romaji: 'n', chinese: '嗯' },
+        ];
+
+        // 擴展的單字數據 - 50個常用日文單字
+        const wordsData = [
+            { id: 0, kanji: '猫', hiragana: 'ねこ', romaji: 'neko', chinese: '貓' },
+            { id: 1, kanji: '犬', hiragana: 'いぬ', romaji: 'inu', chinese: '狗' },
+            { id: 2, kanji: '鳥', hiragana: 'とり', romaji: 'tori', chinese: '鳥' },
+            { id: 3, kanji: '魚', hiragana: 'さかな', romaji: 'sakana', chinese: '魚' },
+            { id: 4, kanji: '木', hiragana: 'き', romaji: 'ki', chinese: '樹' },
+            { id: 5, kanji: '水', hiragana: 'みず', romaji: 'mizu', chinese: '水' },
+            { id: 6, kanji: '火', hiragana: 'ひ', romaji: 'hi', chinese: '火' },
+            { id: 7, kanji: '山', hiragana: 'やま', romaji: 'yama', chinese: '山' },
+            { id: 8, kanji: '川', hiragana: 'かわ', romaji: 'kawa', chinese: '河' },
+            { id: 9, kanji: '空', hiragana: 'そら', romaji: 'sora', chinese: '天空' },
+            { id: 10, kanji: '雲', hiragana: 'くも', romaji: 'kumo', chinese: '雲' },
+            { id: 11, kanji: '雨', hiragana: 'あめ', romaji: 'ame', chinese: '雨' },
+            { id: 12, kanji: '米', hiragana: 'こめ', romaji: 'kome', chinese: '米' },
+            { id: 13, kanji: '肉', hiragana: 'にく', romaji: 'niku', chinese: '肉' },
+            { id: 14, kanji: '野菜', hiragana: 'やさい', romaji: 'yasai', chinese: '蔬菜' },
+            { id: 15, kanji: '果物', hiragana: 'くだもの', romaji: 'kudamono', chinese: '水果' },
+            { id: 16, kanji: '酒', hiragana: 'さけ', romaji: 'sake', chinese: '酒' },
+            { id: 17, kanji: '目', hiragana: 'め', romaji: 'me', chinese: '眼睛' },
+            { id: 18, kanji: '耳', hiragana: 'みみ', romaji: 'mimi', chinese: '耳朵' },
+            { id: 19, kanji: '口', hiragana: 'くち', romaji: 'kuchi', chinese: '嘴巴' },
+            { id: 20, kanji: '手', hiragana: 'て', romaji: 'te', chinese: '手' },
+            { id: 21, kanji: '足', hiragana: 'あし', romaji: 'ashi', chinese: '腳' },
+            { id: 22, kanji: '頭', hiragana: 'あたま', romaji: 'atama', chinese: '頭' },
+            { id: 23, kanji: '家', hiragana: 'いえ', romaji: 'ie', chinese: '房子' },
+            { id: 24, kanji: '門', hiragana: 'もん', romaji: 'mon', chinese: '門' },
+            { id: 25, kanji: '窓', hiragana: 'まど', romaji: 'mado', chinese: '窗戶' },
+            { id: 26, kanji: '床', hiragana: 'ゆか', romaji: 'yuka', chinese: '地板' },
+            { id: 27, kanji: '椅子', hiragana: 'いす', romaji: 'isu', chinese: '椅子' },
+            { id: 28, kanji: '机', hiragana: 'つくえ', romaji: 'tsukue', chinese: '桌子' },
+            { id: 29, kanji: '着物', hiragana: 'きもの', romaji: 'kimono', chinese: '和服' },
+            { id: 30, kanji: '帽子', hiragana: 'ぼうし', romaji: 'boushi', chinese: '帽子' },
+            { id: 31, kanji: '靴', hiragana: 'くつ', romaji: 'kutsu', chinese: '鞋' },
+            { id: 32, kanji: '日', hiragana: 'ひ', romaji: 'hi', chinese: '日子' },
+            { id: 33, kanji: '月', hiragana: 'つき', romaji: 'tsuki', chinese: '月亮' },
+            { id: 34, kanji: '年', hiragana: 'とし', romaji: 'toshi', chinese: '年' },
+            { id: 35, kanji: '時間', hiragana: 'じかん', romaji: 'jikan', chinese: '時間' },
+            { id: 36, kanji: '赤', hiragana: 'あか', romaji: 'aka', chinese: '紅色' },
+            { id: 37, kanji: '青', hiragana: 'あお', romaji: 'ao', chinese: '藍色' },
+            { id: 38, kanji: '黄色', hiragana: 'きいろ', romaji: 'kiiro', chinese: '黃色' },
+            { id: 39, kanji: '白', hiragana: 'しろ', romaji: 'shiro', chinese: '白色' },
+            { id: 40, kanji: '黒', hiragana: 'くろ', romaji: 'kuro', chinese: '黑色' },
+            { id: 41, kanji: '一', hiragana: 'いち', romaji: 'ichi', chinese: '一' },
+            { id: 42, kanji: '二', hiragana: 'に', romaji: 'ni', chinese: '二' },
+            { id: 43, kanji: '三', hiragana: 'さん', romaji: 'san', chinese: '三' },
+            { id: 44, kanji: '十', hiragana: 'じゅう', romaji: 'juu', chinese: '十' },
+            { id: 45, kanji: '食べる', hiragana: 'たべる', romaji: 'taberu', chinese: '吃' },
+            { id: 46, kanji: '飲む', hiragana: 'のむ', romaji: 'nomu', chinese: '喝' },
+            { id: 47, kanji: '歩く', hiragana: 'あるく', romaji: 'aruku', chinese: '走路' },
+            { id: 48, kanji: '寝る', hiragana: 'ねる', romaji: 'neru', chinese: '睡覺' },
+            { id: 49, kanji: '学生', hiragana: 'がくせい', romaji: 'gakusei', chinese: '學生' },
+        ];
+
+        // 全局變量
+        let currentTab = 'hiragana';
+        let currentIndex = 0;
+        let currentData = hiraganaKatakanaData;
+        let isPlaying = false;
+
+        // 切換標籤
+        function switchTab(tab) {
+            currentTab = tab;
+            currentIndex = 0;
+            
+            // 更新標籤按鈕
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 更新數據
+            if (tab === 'words') {
+                currentData = wordsData;
+            } else {
+                currentData = hiraganaKatakanaData;
+            }
+
+            updateDisplay();
+        }
+
+        // 更新顯示
+        function updateDisplay() {
+            const current = currentData[currentIndex];
+            const displayEl = document.getElementById('displayCharacter');
+            const infoCard = document.getElementById('infoCard');
+
+            // 更新字符顯示
+            displayEl.className = 'character-circle ' + currentTab;
+            
+            if (currentTab === 'hiragana') {
+                displayEl.textContent = current.hiragana;
+                displayEl.className = 'character-circle hiragana';
+            } else if (currentTab === 'katakana') {
+                displayEl.textContent = current.katakana;
+                displayEl.className = 'character-circle katakana';
+            } else {
+                displayEl.textContent = current.kanji;
+                displayEl.className = 'character-rect';
+            }
+
+            // 更新信息卡片
+            let infoHTML = '';
+            if (currentTab === 'hiragana') {
+                infoHTML = `
+                    <div class="info-row">
+                        <span class="info-label">平假名:</span>
+                        <span class="info-value hiragana">${current.hiragana}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">片假名:</span>
+                        <span class="info-value katakana">${current.katakana}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">羅馬字:</span>
+                        <span class="info-value romaji">${current.romaji}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">繁體中文:</span>
+                        <span class="info-value chinese">${current.chinese}</span>
+                    </div>
+                `;
+            } else if (currentTab === 'katakana') {
+                infoHTML = `
+                    <div class="info-row">
+                        <span class="info-label">片假名:</span>
+                        <span class="info-value katakana">${current.katakana}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">平假名:</span>
+                        <span class="info-value hiragana">${current.hiragana}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">羅馬字:</span>
+                        <span class="info-value romaji">${current.romaji}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">繁體中文:</span>
+                        <span class="info-value chinese">${current.chinese}</span>
+                    </div>
+                `;
+            } else {
+                infoHTML = `
+                    <div class="info-row">
+                        <span class="info-label">漢字:</span>
+                        <span class="info-value kanji">${current.kanji}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">平假名:</span>
+                        <span class="info-value hiragana">${current.hiragana}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">羅馬字:</span>
+                        <span class="info-value romaji">${current.romaji}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">繁體中文:</span>
+                        <span class="info-value chinese">${current.chinese}</span>
+                    </div>
+                `;
+            }
+            infoCard.innerHTML = infoHTML;
+
+            // 更新進度
+            updateProgress();
+            updateNavButtons();
+        }
+
+        // 更新進度條
+        function updateProgress() {
+            const progressText = document.getElementById('progressText');
+            const modeText = document.getElementById('modeText');
+            const progressFill = document.getElementById('progressFill');
+
+            const total = currentData.length;
+            const percentage = ((currentIndex + 1) / total) * 100;
+
+            progressText.textContent = `${currentIndex + 1} / ${total}`;
+            progressFill.style.width = percentage + '%';
+
+            // 更新模式文本和顏色
+            if (currentTab === 'hiragana') {
+                modeText.textContent = '平假名';
+                progressFill.className = 'progress-fill hiragana';
+            } else if (currentTab === 'katakana') {
+                modeText.textContent = '片假名';
+                progressFill.className = 'progress-fill katakana';
+            } else {
+                modeText.textContent = '單字';
+                progressFill.className = 'progress-fill words';
+            }
+        }
+
+        // 更新導航按鈕
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === currentData.length - 1;
+        }
+
+        // 上一個
+        function previousItem() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateDisplay();
+            }
+        }
+
+        // 下一個
+        function nextItem() {
+            if (currentIndex < currentData.length - 1) {
+                currentIndex++;
+                updateDisplay();
+            }
+        }
+
+        // 播放發音
+        function playAudio() {
+            if (isPlaying) return;
+
+            const current = currentData[currentIndex];
+            const playBtn = document.getElementById('playBtn');
+
+            isPlaying = true;
+            playBtn.disabled = true;
+            playBtn.innerHTML = '<span>🔊</span><span>播放中...</span>';
+
+            const utterance = new SpeechSynthesisUtterance(current.romaji);
+            utterance.lang = 'ja-JP';
+            utterance.rate = 0.8;
+
+            utterance.onend = () => {
+                isPlaying = false;
+                playBtn.disabled = false;
+                playBtn.innerHTML = '<span>🔊</span><span>播放發音</span>';
+            };
+
+            speechSynthesis.speak(utterance);
+        }
+
+        // 初始化
+        updateDisplay();
+    </script>
+</body>
+</html>
